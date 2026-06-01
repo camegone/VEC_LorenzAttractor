@@ -10,15 +10,15 @@ namespace camegone.StrangeAttractors {
         [SerializeField] private float _ParameterBeta = 8f / 3f;
         [SerializeField] private float _ParameterRho = 28f;
         [SerializeField] private float _ParameterSigma = 10f;
-        [SerializeField] private float _TickIntervalSec = 0.02f;
         [SerializeField] private GameObject _ParticleUnit;
         [SerializeField] private int _ParticleCount = 20;
-        [SerializeField] private int _ReleaseIntervalTicks = 10;
+        [SerializeField] private float _ReleaseIntervalSecs = 0.4f;
         
 
         private GameObject[] _particles;
         private int _releasedParticles = 0;
         private int _releaseTimer = 0;
+        private int _ReleaseIntervalTicks = 0;
 
         private Vector3 _lastPosition;
         private bool _active = false;
@@ -29,7 +29,7 @@ namespace camegone.StrangeAttractors {
         private Vector3[] _positions;
         private int _posBufLen;
 
-        void Start()
+        private void StartUp()
         {
             _posBufLen = _ParticleCount*_ReleaseIntervalTicks;
             _particles = new GameObject[_ParticleCount];
@@ -50,17 +50,14 @@ namespace camegone.StrangeAttractors {
             _active = true;
         }
 
-        public void Update()
+        public void FixedUpdate()
         {
-            // prevent ticks before start up
-            if (!_active)
+            // get update rate then start up
+            if (!_active) {
+                _ReleaseIntervalTicks = (int) (_ReleaseIntervalSecs / Time.deltaTime);
+                StartUp();
                 return;
-            
-            // manage update timer
-            _timer += Time.deltaTime;
-            if (_TickIntervalSec > _timer)
-                return;
-            _timer = 0.0f;
+            }
             
             _releaseTimer += 1;
             if (_releaseTimer >= _ReleaseIntervalTicks)
@@ -71,7 +68,17 @@ namespace camegone.StrangeAttractors {
             }
 
             // calculate the position of the head of the particles
-            _lastPosition = SolveEuler(_lastPosition, _TickIntervalSec);
+            // _lastPosition = SolveEuler(_lastPosition, Time.deltaTime);
+            float dx = _ParameterSigma * (_lastPosition.y - _lastPosition.x);
+            float dy = _lastPosition.x * (_ParameterRho - _lastPosition.z) - _lastPosition.y;
+            float dz = _lastPosition.x * _lastPosition.y - (_ParameterBeta) * _lastPosition.z;
+
+            _lastPosition = new Vector3(
+                _lastPosition.x + (dx * Time.deltaTime),
+                _lastPosition.y + (dy * Time.deltaTime),
+                _lastPosition.z + (dz * Time.deltaTime)
+            );
+
             _positions[_head] = _lastPosition;
             // move each released particle
             for (var i = 0; i < _releasedParticles; i++)
@@ -84,6 +91,7 @@ namespace camegone.StrangeAttractors {
             _head = (_head + 1) % _posBufLen;
         }
 
+        /*
         // Integrate the variables by Euler method
         private Vector3 SolveEuler(Vector3 pos, float dt)
         {
@@ -106,6 +114,6 @@ namespace camegone.StrangeAttractors {
                 pos.x * pos.y - (_ParameterBeta) * pos.z
             );
         }
-
+        */
     }
 }

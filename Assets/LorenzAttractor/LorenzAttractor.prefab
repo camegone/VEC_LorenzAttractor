@@ -165,10 +165,9 @@ MonoBehaviour:
   _ParameterBeta: 2.6666667
   _ParameterRho: 28
   _ParameterSigma: 10
-  _TickIntervalSec: 0.02
   _ParticleUnit: {fileID: 5034660610902963703}
   _ParticleCount: 23
-  _ReleaseIntervalTicks: 29
+  _ReleaseIntervalSecs: 0.6
 --- !u!114 &1731948488949408662
 MonoBehaviour:
   m_ObjectHideFlags: 0
